@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAESER SIGMA CONTROL 3 - Évaluation Technique QCM</title>
+  <!-- Bibliothèque SheetJS pour l'export natif Excel / Google Sheets (.xlsx) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --kaeser-yellow: #ffcc00;
+      --kaeser-yellow-dark: #e6b800;
+      --kaeser-dark: #181c20;
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-color: #dce1e7;
+      --text-main: #1f2328;
+      --text-muted: #59636e;
+      --success: #1a7f37;
+      --success-bg: #dafbe1;
+      --danger: #cf222e;
+      --danger-bg: #ffebe9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: var(--bg-page); color: var(--text-main); min-height: 100vh; }
+
+    /* HEADER */
+    header {
+      background: #ffffff;
+      border-bottom: 4px solid var(--kaeser-yellow);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo-box {
+      background: #000000;
+      border: 2px solid var(--kaeser-yellow);
+      padding: 4px 10px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--kaeser-yellow);
+      font-size: 1.1rem;
+    }
+    .logo-box span { display: block; font-size: 0.6rem; color: #ffffff; letter-spacing: 0.5px; }
+    .user-badge { display: flex; align-items: center; gap: 12px; color: var(--text-main); }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .btn-yellow { background: var(--kaeser-yellow); color: #000000; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .btn-yellow:hover { background: var(--kaeser-yellow-dark); }
+    .btn-dark { background: var(--kaeser-dark); color: #ffffff; }
+    .btn-dark:hover { background: #2c3238; }
+    .btn-green { background: #1a7f37; color: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .btn-green:hover { background: #14662b; }
+    .btn-outline { background: #ffffff; border: 1px solid var(--border-color); color: var(--text-main); }
+    .btn-outline:hover { background: #f1f4f8; }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-danger:hover { opacity: 0.9; }
+
+    /* LOGIN SCREEN UNIFIÉ */
+    .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+    .login-box { max-width: 480px; margin: 60px auto; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-top: 5px solid var(--kaeser-yellow);
+      border-radius: 10px;
+      padding: 32px;
+      box-shadow: 0 8px 24px rgba(149, 157, 165, 0.15);
+    }
+    .card h2 { margin-bottom: 8px; color: var(--kaeser-dark); text-align: center; }
+    .card p { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 24px; text-align: center; }
+
+    .form-group { margin-bottom: 16px; }
+    label { display: block; margin-bottom: 6px; font-size: 0.88rem; color: var(--text-main); font-weight: 600; }
+    input[type="text"], input[type="email"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.95rem;
+    }
+    input:focus { outline: 2px solid var(--kaeser-yellow); border-color: var(--kaeser-yellow-dark); }
+
+    /* HMI MINI BAR */
+    .hmi-bar {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-left: 6px solid var(--success);
+      border-radius: 8px;
+      padding: 14px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .hmi-title { font-weight: 800; color: var(--kaeser-dark); letter-spacing: 0.5px; }
+    .hmi-metrics { display: flex; flex-wrap: wrap; gap: 20px; font-family: monospace; font-size: 0.98rem; color: var(--text-muted); }
+    .hmi-metrics span strong { color: var(--kaeser-dark); background: #fff8d6; padding: 2px 6px; border-radius: 4px; }
+
+    /* QUESTIONS LIST */
+    .question-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    .question-card.correct { border-left: 6px solid var(--success); }
+    .question-card.wrong { border-left: 6px solid var(--danger); }
+
+    .q-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; font-weight: 600; color: var(--kaeser-dark); }
+    .q-num {
+      background: var(--kaeser-yellow);
+      color: #000;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 800;
+      margin-right: 6px;
+      font-size: 0.88rem;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      background: var(--bg-subtle);
+      margin-top: 8px;
+      font-weight: normal;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+    .option-label:hover { background: #fffbe6; border-color: var(--kaeser-yellow-dark); }
+
+    .feedback-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      line-height: 1.5;
+    }
+    .feedback-ok { color: var(--success); font-weight: 700; }
+    .feedback-ko { color: var(--danger); font-weight: 700; }
+
+    /* SCORE BANNER */
+    .score-banner {
+      background: #ffffff;
+      border: 2px solid var(--kaeser-yellow);
+      border-radius: 10px;
+      padding: 26px;
+      text-align: center;
+      margin-bottom: 24px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+    .score-big { font-size: 2.8rem; font-weight: 900; color: var(--kaeser-dark); margin: 8px 0; }
+
+    /* ADMIN TABLE */
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    @media (max-width: 768px) { .stats-row { grid-template-columns: 1fr; } }
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-bottom: 4px solid var(--kaeser-yellow);
+      padding: 18px;
+      border-radius: 8px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .stat-box h3 { font-size: 1.9rem; color: var(--kaeser-dark); }
+    .stat-box p { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
+
+    table { width: 100%; border-collapse: collapse; background: #ffffff; }
+    th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border-color); }
+    th { background: #f1f4f8; color: var(--kaeser-dark); font-weight: 700; }
+    tr:hover td { background: #fafbfc; }
+    .badge { padding: 4px 9px; border-radius: 4px; font-size: 0.8rem; font-weight: 700; }
+    .badge-pass { background: var(--success-bg); color: var(--success); }
+    .badge-fail { background: var(--danger-bg); color: var(--danger); }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100;
+    }
+    .modal-content {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-top: 5px solid var(--kaeser-yellow);
+      border-radius: 10px;
+      max-width: 900px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE -->
+  <header>
+    <div class="brand">
+      <div class="logo-box">KAESER<span>COMPRESSEURS</span></div>
+      <div>
+        <strong style="color: var(--kaeser-dark); font-size: 1.05rem;">SIGMA CONTROL 3</strong>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Évaluation Technique & Formation</div>
+      </div>
+    </div>
+    <div id="userControls" class="user-badge hidden">
+      <span id="currentUserLabel" style="font-weight: 600;"></span>
+      <button id="logoutBtn" class="btn-outline" onclick="logout()">Déconnexion</button>
+    </div>
+  </header>
+
+  <!-- VUE 1 : PAGE INITIALE UNIQUE -->
+  <div id="loginView" class="container">
+    <div class="login-box">
+      <div class="card">
+        <h2>Identification</h2>
+        <p>Renseignez votre nom, prénom et adresse e-mail professionnelle pour accéder à votre espace.</p>
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="userLastName">Nom</label>
+            <input type="text" id="userLastName" placeholder="Ex: Kecili" required />
+          </div>
+          <div class="form-group">
+            <label for="userFirstName">Prénom</label>
+            <input type="text" id="userFirstName" placeholder="Ex: Nastasia" required />
+          </div>
+          <div class="form-group">
+            <label for="userEmail">Adresse e-mail</label>
+            <input type="email" id="userEmail" placeholder="prenom.nom@kaeser.com" required />
+          </div>
+          <button type="submit" class="btn-yellow" style="width: 100%; font-size: 1rem; margin-top: 6px;">
+            Continuer →
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- VUE 2 : ESPACE TECHNICIEN -->
+  <div id="techView" class="container hidden">
+    <div class="hmi-bar">
+      <div class="hmi-title">🖥️ SIGMA CONTROL 3 — Marche en charge</div>
+      <div class="hmi-metrics">
+        <span>Pression : <strong>8.0 bar</strong></span>
+        <span>Température : <strong>65 °C</strong></span>
+        <span>Entretien : <strong>2995 h</strong></span>
+        <span>Service : <strong>5 h</strong></span>
+      </div>
+    </div>
+
+    <!-- RÉSULTAT FINAL -->
+    <div id="scoreBanner" class="score-banner hidden">
+      <div style="color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px;">
+        Résultat de votre évaluation
+      </div>
+      <div class="score-big" id="scoreValue">0 / 25</div>
+      <p id="scoreComment" style="margin-bottom: 18px; color: var(--text-main); max-width: 600px; margin-left: auto; margin-right: auto;"></p>
+      <button type="button" class="btn-dark" style="padding: 8px 18px; font-size: 0.9rem;" onclick="closeApp()">
+        ✕ Fermer l'application
+      </button>
+    </div>
+
+    <form id="quizForm" onsubmit="submitQuiz(event)">
+      <div id="questionsContainer"></div>
+      <div style="margin: 24px 0; text-align: right;">
+        <button type="submit" id="submitBtn" class="btn-yellow" style="font-size: 1.05rem; padding: 14px 28px;">
+          ✅ Valider mes réponses et voir la correction
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- VUE 3 : ESPACE ADMINISTRATEUR (nastasia.kecili@kaeser.com) -->
+  <div id="adminView" class="container hidden">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px;">
+      <div>
+        <h2 style="color: var(--kaeser-dark);">📊 Espace Administrateur — Réponses des Techniciens</h2>
+        <div style="color: var(--text-muted); font-size: 0.9rem;">Compte Admin : <strong>nastasia.kecili@kaeser.com</strong></div>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn-outline" onclick="renderAdminDashboard()">🔄 Actualiser</button>
+        <button class="btn-green" onclick="exportSheet()">📊 Exporter Sheet (.xlsx)</button>
+        <button class="btn-danger" onclick="clearSubmissions()">🗑️ Effacer l'historique</button>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <h3 id="statCount">0</h3>
+        <p>Techniciens évalués</p>
+      </div>
+      <div class="stat-box">
+        <h3 id="statAvg">0%</h3>
+        <p>Score moyen</p>
+      </div>
+      <div class="stat-box">
+        <h3 id="statPassRate">0%</h3>
+        <p>Taux de réussite (≥ 70%)</p>
+      </div>
+    </div>
+
+    <div class="card" style="padding: 0; overflow-x: auto; border-top: none;">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Nom & Prénom</th>
+            <th>Adresse e-mail</th>
+            <th>Score</th>
+            <th>Pourcentage</th>
+            <th>Statut</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="adminTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- VUE 4 : APPLICATION FERMÉE -->
+  <div id="closedView" class="container hidden">
+    <div class="login-box">
+      <div class="card" style="text-align: center;">
+        <div style="font-size: 2.5rem; margin-bottom: 10px;">🔒</div>
+        <h2>Application fermée</h2>
+        <p style="margin-bottom: 0;">Votre évaluation est clôturée et vos réponses ont été enregistrées. Vous pouvez fermer cet onglet.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE DÉTAIL DES RÉPONSES POUR L'ADMIN -->
+  <div id="detailModal" class="modal-backdrop" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 id="modalTitle" style="color: var(--kaeser-dark);">Détail des réponses</h3>
+        <button class="btn-outline" onclick="document.getElementById('detailModal').style.display='none'">Fermer ✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_EMAIL = "nastasia.kecili@kaeser.com";
+
+    // =========================================================================
+    // COLLE ICI TON URL GOOGLE APPS SCRIPT (pour recevoir les réponses de tous les PC)
+    // Exemple : "https://script.google.com/macros/s/XXXX/exec"
+    // =========================================================================
+    const GOOGLE_SCRIPT_URL = "";
+
+    // =========================================================================
+    // BASE DE QUESTIONS 100 % QCM (4 CHOIX DIFFICILES PAR QUESTION)
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        id: "q1",
+        type: "checkbox",
+        text: "Comment configurer la langue en français (FR) sur le SIGMA CONTROL 3 ?",
+        options: [
+          "Balayer l'écran tactile vers le bas",
+          "Accéder au menu Réglages > Langue/Région",
+          "Accéder au menu Réglages > Général > Affichage et langue",
+          "Balayer l'écran tactile vers la gauche puis sélectionner Système"
+        ],
+        correctOptions: [
+          "Balayer l'écran tactile vers le bas",
+          "Accéder au menu Réglages > Langue/Région"
+        ],
+        officialAnswer: "Balayer l'écran tactile vers le bas OU accéder au menu Réglages > Langue/Région."
+      },
+      {
+        id: "q2",
+        type: "radio",
+        text: "Quelle est la procédure exacte pour régler le fuseau horaire (Paris), activer le serveur de temps et paramétrer l'heure ?",
+        options: [
+          "Réglages > Général > Date/Heure",
+          "Réglages > Système > Horloge et synchronisation NTP",
+          "Réglages > Langue/Région > Fuseau horaire et heure",
+          "Réglages > Communication > Serveur de temps NTP"
+        ],
+        correctOptions: [
+          "Réglages > Général > Date/Heure"
+        ],
+        officialAnswer: "Réglages > Général > Date/Heure"
+      },
+      {
+        id: "q3",
+        type: "radio",
+        text: "Comment créer un nouvel utilisateur et définir son mot de passe ?",
+        options: [
+          "Être badgé niveau 2 > Utilisateurs > Gestion des utilisateurs > Nouvel utilisateur (nom d'utilisateur + mot de passe)",
+          "Être badgé niveau 1 > Réglages > Utilisateurs > Ajouter un compte et code PIN",
+          "Utilisateurs > Droits d'accès > Création profil technicien (sans badge requis)",
+          "Réglages > Général > Gestion des utilisateurs > Nouvel utilisateur + badge RFID"
+        ],
+        correctOptions: [
+          "Être badgé niveau 2 > Utilisateurs > Gestion des utilisateurs > Nouvel utilisateur (nom d'utilisateur + mot de passe)"
+        ],
+        officialAnswer: "Il faut d'abord être badgé en niveau 2, puis aller dans Utilisateurs > Gestion des utilisateurs > Nouvel utilisateur, et ajouter un nom d'utilisateur et un mot de passe."
+      },
+      {
+        id: "q4",
+        type: "radio",
+        text: "Où visualiser les valeurs de pression pE et PRV ?",
+        options: [
+          "Réglages > Commande de pression > Soupape de sécurité (PRV) et Élévation de pression (pE)",
+          "Surveillance > Pressions > Soupape de sécurité (pE) et Élévation de pression (PRV)",
+          "Réglages > Sous-ensembles > Circuit d'air > PRV et pE",
+          "Réglages > Commande de pression > Élévation de pression (PRV) et Soupape de sécurité (pE)"
+        ],
+        correctOptions: [
+          "Réglages > Commande de pression > Soupape de sécurité (PRV) et Élévation de pression (pE)"
+        ],
+        officialAnswer: "Réglages > Commande de pression : Soupape de sécurité pour PRV et Élévation de pression pour pE."
+      },
+      {
+        id: "q5",
+        type: "radio",
+        text: "Quel chemin permet de modifier la régulation de la machine (mode DUAL) ?",
+        options: [
+          "Réglages > Commande de pression > Commande de marche par inertie > Fonctionnement local",
+          "Surveillance > Mode de fonctionnement actuel > Commande de marche par inertie > DUAL",
+          "Réglages > Sous-ensembles > Entraînement > Commande de marche par inertie",
+          "Réglages > Commande de pression > Régulation de charge > Fonctionnement distant"
+        ],
+        correctOptions: [
+          "Réglages > Commande de pression > Commande de marche par inertie > Fonctionnement local"
+        ],
+        officialAnswer: "Réglages > Commande de pression > Commande de marche par inertie > Fonctionnement local."
+      },
+      {
+        id: "q6",
+        type: "radio",
+        text: "Dans quel menu affiche-t-on les avertissements et défauts ?",
+        options: [
+          "Signalisations",
+          "Diagnostic",
+          "Journal d'événements",
+          "Surveillance"
+        ],
+        correctOptions: [
+          "Signalisations"
+        ],
+        officialAnswer: "Signalisations"
+      },
+      {
+        id: "q7",
+        type: "radio",
+        text: "Dans quel menu consulte-t-on les intervalles d'entretien ?",
+        options: [
+          "Maintenance",
+          "Entretien & Compteurs",
+          "Diagnostic",
+          "Informations"
+        ],
+        correctOptions: [
+          "Maintenance"
+        ],
+        officialAnswer: "Maintenance"
+      },
+      {
+        id: "q8",
+        type: "radio",
+        text: "Comment activer l'affichage de la barre de progression d'entretien ?",
+        options: [
+          "Maintenance > Bouton en haut à droite > Activer « Privilégier des barres de progression comparables »",
+          "Réglages > Général > Affichage > Activer « Barres de progression entretien »",
+          "Maintenance > Compteurs horaires > Option « Affichage graphique des intervalles »",
+          "Surveillance > Maintenance > Bouton à gauche > « Barres de progression standard »"
+        ],
+        correctOptions: [
+          "Maintenance > Bouton en haut à droite > Activer « Privilégier des barres de progression comparables »"
+        ],
+        officialAnswer: "Dans le menu Maintenance, cliquer sur le bouton à droite et activer « Privilégier des barres de progression comparables »."
+      },
+      {
+        id: "q9",
+        type: "radio",
+        text: "Quelle est la procédure pour effectuer un reset d'intervalle d'entretien ?",
+        options: [
+          "Maintenance > Cliquer sur la maintenance en question > Reset",
+          "Réglages > Maintenance > Réinitialiser tous les compteurs",
+          "Informations > Compteurs de service > Sélectionner l'intervalle > Acquitter",
+          "Maintenance > Bouton à droite > Remise à zéro globale"
+        ],
+        correctOptions: [
+          "Maintenance > Cliquer sur la maintenance en question > Reset"
+        ],
+        officialAnswer: "Dans le menu Maintenance, on clique sur la maintenance en question et on fait Reset."
+      },
+      {
+        id: "q10",
+        type: "radio",
+        text: "À quel emplacement accède-t-on à l'affichage du schéma PID ?",
+        options: [
+          "Sur le premier écran du menu Home",
+          "Dans le menu Surveillance > Synoptique machine",
+          "Dans le menu Réglages > Sous-ensembles > Schéma circuit",
+          "En balayant l'écran d'accueil vers le bas"
+        ],
+        correctOptions: [
+          "Sur le premier écran du menu Home"
+        ],
+        officialAnswer: "Sur le premier écran du menu Home."
+      },
+      {
+        id: "q11",
+        type: "radio",
+        text: "Comment créer un graphique pour afficher les courbes de fonctionnement ?",
+        options: [
+          "Surveillance > Graphique > Nouveau graphique",
+          "Réglages > Affichage > Enregistreur graphique > Créer",
+          "Home > Graphiques > Ajouter une courbe",
+          "Diagnostic > Courbes et mesures > Nouveau graphique"
+        ],
+        correctOptions: [
+          "Surveillance > Graphique > Nouveau graphique"
+        ],
+        officialAnswer: "Surveillance > Graphique > Nouveau graphique."
+      },
+      {
+        id: "q12",
+        type: "radio",
+        text: "Quelle est la procédure exacte pour programmer (appairer) une Kaeser Key ?",
+        options: [
+          "Être badgé niveau 2 > Utilisateurs > Gestion des utilisateurs > Programmer la Kaeser Key",
+          "Être badgé niveau 1 > Réglages > Utilisateurs > Appairage badge RFID",
+          "Utilisateurs > Gestion des utilisateurs > Nouvel utilisateur > Activer Kaeser Key (sans badge requis)",
+          "Réglages > Général > Lecteur RFID > Programmer la Kaeser Key en niveau 2"
+        ],
+        correctOptions: [
+          "Être badgé niveau 2 > Utilisateurs > Gestion des utilisateurs > Programmer la Kaeser Key"
+        ],
+        officialAnswer: "Il faut être badgé niveau 2, puis aller dans Utilisateurs > Gestion des utilisateurs > Programmer la Kaeser Key."
+      },
+      {
+        id: "q13",
+        type: "radio",
+        text: "Comment activer ou désactiver le sécheur frigorifique ?",
+        options: [
+          "Réglages > Sécheur frigorifique > Activer/désactiver sa disponibilité",
+          "Réglages > Sous-ensembles > Sécheur > Marche / Arrêt",
+          "Surveillance > Sécheur frigorifique > Mode de fonctionnement",
+          "Réglages > Commande de pression > Disponibilité sécheur"
+        ],
+        correctOptions: [
+          "Réglages > Sécheur frigorifique > Activer/désactiver sa disponibilité"
+        ],
+        officialAnswer: "Réglages > Sécheur frigorifique > Activer ou désactiver sa disponibilité."
+      },
+      {
+        id: "q14",
+        type: "radio",
+        text: "Comment réinitialiser (reset) un défaut du sécheur après un défaut ?",
+        options: [
+          "Réglages > Sécheur frigorifique > Réinitialisation défaut",
+          "Signalisations > Sécheur > Acquitter le défaut",
+          "Maintenance > Sécheur frigorifique > Reset alarme",
+          "Réglages > Sous-ensembles > Sécheur > Réinitialisation"
+        ],
+        correctOptions: [
+          "Réglages > Sécheur frigorifique > Réinitialisation défaut"
+        ],
+        officialAnswer: "Réglages > Sécheur frigorifique > Réinitialisation défaut."
+      },
+      {
+        id: "q15",
+        type: "radio",
+        text: "Quel chemin permet d'activer la communication avec le SAM 4.0 ?",
+        options: [
+          "Réglages > Communication > SIGMA NETWORK > SIGMA AIR MANAGER 4.0",
+          "Réglages > Communication > Ethernet > SIGMA AIR MANAGER 4.0",
+          "Réglages > Communication > Modules com > SAM 4.0",
+          "Réglages > Commande de pression > Maître SAM 4.0"
+        ],
+        correctOptions: [
+          "Réglages > Communication > SIGMA NETWORK > SIGMA AIR MANAGER 4.0"
+        ],
+        officialAnswer: "Réglages > Communication > SIGMA NETWORK > SIGMA AIR MANAGER 4.0."
+      },
+      {
+        id: "q16",
+        type: "radio",
+        text: "Où activer le module com sur le SIGMA CONTROL 3 ?",
+        options: [
+          "Réglages > Communication > Modules com",
+          "Réglages > Communication > Ethernet > Module com",
+          "Réglages > Sous-ensembles > Communication > Modules com",
+          "Informations > Communication > Activation module com"
+        ],
+        correctOptions: [
+          "Réglages > Communication > Modules com"
+        ],
+        officialAnswer: "Réglages > Communication > Modules com."
+      },
+      {
+        id: "q17",
+        type: "radio",
+        text: "Quel chemin permet d'activer la vanne ETM en mode manuel ?",
+        options: [
+          "Réglages > Sous-ensembles > Circuit d'huile > Refroidisseur d'huile > Mode de fonctionnement manuel",
+          "Réglages > Gestion électronique de la température ETM > Mode de fonctionnement manuel",
+          "Réglages > Sous-ensembles > Ventilateur > Refroidisseur d'huile > Mode manuel",
+          "Surveillance > Circuit d'huile > Vanne ETM > Forçage manuel"
+        ],
+        correctOptions: [
+          "Réglages > Sous-ensembles > Circuit d'huile > Refroidisseur d'huile > Mode de fonctionnement manuel"
+        ],
+        officialAnswer: "Réglages > Sous-ensembles > Circuit d'huile > Refroidisseur d'huile > Mode de fonctionnement manuel."
+      },
+      {
+        id: "q18",
+        type: "radio",
+        text: "Quel chemin permet d'activer le moto-ventilateur refroidisseur d'huile en mode manuel ?",
+        options: [
+          "Réglages > Sous-ensembles > Ventilateur > Moteur ventilateur du refroidisseur d'huile > Mode de fonctionnement",
+          "Réglages > Sous-ensembles > Circuit d'huile > Moteur ventilateur > Mode manuel",
+          "Réglages > Gestion électronique de la température ETM > Ventilateur refroidisseur > Mode manuel",
+          "Réglages > Sous-ensembles > Refroidissement > Ventilateur principal > Mode de fonctionnement"
+        ],
+        correctOptions: [
+          "Réglages > Sous-ensembles > Ventilateur > Moteur ventilateur du refroidisseur d'huile > Mode de fonctionnement"
+        ],
+        officialAnswer: "Réglages > Sous-ensembles > Ventilateur > Moteur ventilateur du refroidisseur d'huile > Mode de fonctionnement."
+      },
+      {
+        id: "q19",
+        type: "radio",
+        text: "Comment paramétrer la récupération des calories ?",
+        options: [
+          "Réglages > Gestion électronique de la température ETM > Récupération des calories > Fonctionnement local",
+          "Réglages > Sous-ensembles > Circuit d'huile > Récupération des calories > Activer",
+          "Réglages > Gestion électronique de la température ETM > Refroidisseur d'huile > Fonctionnement local",
+          "Réglages > Commande de pression > Récupération des calories > Mode local"
+        ],
+        correctOptions: [
+          "Réglages > Gestion électronique de la température ETM > Récupération des calories > Fonctionnement local"
+        ],
+        officialAnswer: "Réglages > Gestion électronique de la température ETM > Récupération des calories > Fonctionnement local."
+      },
+      {
+        id: "q20",
+        type: "radio",
+        text: "Où consulter le numéro d'équipement, la référence et le numéro de série de la machine ?",
+        options: [
+          "Réglages > Informations > Données de série > Machine",
+          "Informations > Plaque signalétique > Compresseur",
+          "Réglages > Général > Identification machine",
+          "Maintenance > Informations > Numéro de série et référence"
+        ],
+        correctOptions: [
+          "Réglages > Informations > Données de série > Machine"
+        ],
+        officialAnswer: "Réglages > Informations > Données de série > Machine."
+      },
+      {
+        id: "q21",
+        type: "radio",
+        text: "Quel chemin permet de régler l'adresse IP du X1 ?",
+        options: [
+          "Réglages > Communication > Ethernet > X1 SIGMA NETWORK",
+          "Réglages > Communication > SIGMA NETWORK > SIGMA CONTROL 3",
+          "Réglages > Communication > Modules com > Adresse IP X1",
+          "Réglages > Général > Réseau > Ethernet X1"
+        ],
+        correctOptions: [
+          "Réglages > Communication > Ethernet > X1 SIGMA NETWORK"
+        ],
+        officialAnswer: "Réglages > Communication > Ethernet > X1 SIGMA NETWORK."
+      },
+      {
+        id: "q22",
+        type: "radio",
+        text: "Comment effectuer une sauvegarde des données sur le SIGMA CONTROL 3 ?",
+        options: [
+          "Réglages > Système > Sauvegarde de données",
+          "Réglages > Sauvegarde des données > Sauvegarder",
+          "Réglages > Général > Sauvegarde système > Exporter les données",
+          "Informations > Système > Sauvegarde de données"
+        ],
+        correctOptions: [
+          "Réglages > Système > Sauvegarde de données"
+        ],
+        officialAnswer: "Réglages > Système > Sauvegarde de données."
+      },
+      {
+        id: "q23",
+        type: "radio",
+        text: "Quelle est la procédure pour importer un fichier autobackup ?",
+        options: [
+          "Réglages > Système > Sauvegarde automatique > Restaurer la sauvegarde",
+          "Réglages > Système > Sauvegarde de données > Importer autobackup",
+          "Réglages > Sauvegarde automatique > Charger la sauvegarde système",
+          "Informations > Sauvegarde automatique > Restaurer la sauvegarde"
+        ],
+        correctOptions: [
+          "Réglages > Système > Sauvegarde automatique > Restaurer la sauvegarde"
+        ],
+        officialAnswer: "Réglages > Système > Sauvegarde automatique > Restaurer la sauvegarde."
+      },
+      {
+        id: "q24",
+        type: "radio",
+        text: "Où règle-t-on le compresseur circuit froid du sécheur en mode continu ?",
+        options: [
+          "Réglages > Sécheur frigorifique > Mode de fonctionnement > Continu",
+          "Réglages > Sous-ensembles > Sécheur frigorifique > Marche continue",
+          "Réglages > Sécheur frigorifique > Disponibilité > Mode continu",
+          "Surveillance > Sécheur frigorifique > Commande circuit froid > Continu"
+        ],
+        correctOptions: [
+          "Réglages > Sécheur frigorifique > Mode de fonctionnement > Continu"
+        ],
+        officialAnswer: "Réglages > Sécheur frigorifique > Mode de fonctionnement > Continu."
+      },
+      {
+        id: "q25",
+        type: "radio",
+        text: "Quel chemin permet d'activer le compresseur en fonctionnement en cas de défaut sécheur ?",
+        options: [
+          "Réglages > Sécheur frigorifique > Comportement en cas de défaut du sécheur frigorifique > Commande de disponibilité en marche",
+          "Réglages > Sécheur frigorifique > Réinitialisation défaut > Maintien en marche compresseur",
+          "Réglages > Commande de pression > Comportement en cas de défaut sécheur > Marche forcée",
+          "Réglages > Sécheur frigorifique > Disponibilité > Autoriser marche sur défaut"
+        ],
+        correctOptions: [
+          "Réglages > Sécheur frigorifique > Comportement en cas de défaut du sécheur frigorifique > Commande de disponibilité en marche"
+        ],
+        officialAnswer: "Réglages > Sécheur frigorifique > Comportement en cas de défaut du sécheur frigorifique > Commande de disponibilité en marche."
+      }
+    ];
+
+    // =========================================================================
+    // ÉVALUATION DES RÉPONSES QCM
+    // =========================================================================
+    function evaluateQuestion(q, userResponse) {
+      if (q.type === "radio") {
+        return userResponse === q.correctOptions[0];
+      }
+      if (q.type === "checkbox") {
+        if (!Array.isArray(userResponse) || userResponse.length !== q.correctOptions.length) return false;
+        return q.correctOptions.every(opt => userResponse.includes(opt));
+      }
+      return false;
+    }
+
+    // =========================================================================
+    // STOCKAGE (SYNCHRONISÉ GOOGLE SHEETS + SECOURS LOCAL)
+    // =========================================================================
+    const STORAGE_KEY = "kaeser_sc3_submissions_qcm_v3";
+    let cachedSubmissions = [];
+
+    function getLocalSubmissions() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }
+
+    async function fetchAllSubmissions() {
+      if (GOOGLE_SCRIPT_URL) {
+        try {
+          const res = await fetch(GOOGLE_SCRIPT_URL);
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            cachedSubmissions = data.reverse();
+            return cachedSubmissions;
+          }
+        } catch (err) {
+          console.error("Erreur lecture Google Sheets :", err);
+        }
+      }
+      cachedSubmissions = getLocalSubmissions();
+      return cachedSubmissions;
+    }
+
+    async function saveSubmission(sub) {
+      const list = getLocalSubmissions();
+      list.unshift(sub);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+
+      if (GOOGLE_SCRIPT_URL) {
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(sub)
+          });
+        } catch (err) {
+          console.error("Erreur envoi Google Sheets :", err);
+        }
+      }
+    }
+
+    // =========================================================================
+    // CONNEXION, ROUTAGE & FERMETURE
+    // =========================================================================
+    let currentUser = null;
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const lastName = document.getElementById("userLastName").value.trim().toUpperCase();
+      const firstName = document.getElementById("userFirstName").value.trim();
+      const email = document.getElementById("userEmail").value.trim().toLowerCase();
+
+      if (!lastName || !firstName || !email) return;
+
+      currentUser = { lastName, firstName, email };
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("closedView").classList.add("hidden");
+      document.getElementById("userControls").classList.remove("hidden");
+
+      if (email === ADMIN_EMAIL) {
+        document.getElementById("techView").classList.add("hidden");
+        document.getElementById("adminView").classList.remove("hidden");
+        document.getElementById("currentUserLabel").textContent = `🔐 Admin : ${firstName} ${lastName}`;
+        renderAdminDashboard();
+      } else {
+        document.getElementById("adminView").classList.add("hidden");
+        document.getElementById("techView").classList.remove("hidden");
+        document.getElementById("currentUserLabel").textContent = `🔧 ${firstName} ${lastName} (${email})`;
+        renderQuestions();
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById("techView").classList.add("hidden");
+      document.getElementById("adminView").classList.add("hidden");
+      document.getElementById("closedView").classList.add("hidden");
+      document.getElementById("userControls").classList.add("hidden");
+      document.getElementById("scoreBanner").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    function closeApp() {
+      currentUser = null;
+      document.getElementById("techView").classList.add("hidden");
+      document.getElementById("adminView").classList.add("hidden");
+      document.getElementById("userControls").classList.add("hidden");
+      document.getElementById("scoreBanner").classList.add("hidden");
+      document.getElementById("closedView").classList.remove("hidden");
+
+      window.open('', '_self', '');
+      window.close();
+    }
+
+    // =========================================================================
+    // AFFICHAGE DES QUESTIONS & CORRECTION
+    // =========================================================================
+    function renderQuestions() {
+      const container = document.getElementById("questionsContainer");
+      container.innerHTML = "";
+      document.getElementById("submitBtn").classList.remove("hidden");
+
+      QUESTIONS.forEach((q, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card_${q.id}`;
+
+        let inputHtml = "";
+        if (q.type === "checkbox") {
+          inputHtml = q.options.map(opt => `
+            <label class="option-label">
+              <input type="checkbox" name="${q.id}" value="${opt.replace(/"/g, '&quot;')}" />
+              <span>${opt}</span>
+            </label>
+          `).join("");
+        } else {
+          inputHtml = q.options.map(opt => `
+            <label class="option-label">
+              <input type="radio" name="${q.id}" value="${opt.replace(/"/g, '&quot;')}" required />
+              <span>${opt}</span>
+            </label>
+          `).join("");
+        }
+
+        card.innerHTML = `
+          <div class="q-header">
+            <div><span class="q-num">Q${index + 1}</span> ${q.text}</div>
+          </div>
+          <div>${inputHtml}</div>
+          <div id="fb_${q.id}" class="feedback-box hidden"></div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function submitQuiz(e) {
+      e.preventDefault();
+
+      for (const q of QUESTIONS) {
+        if (q.type === "checkbox") {
+          const checked = document.querySelectorAll(`input[name="${q.id}"]:checked`);
+          if (checked.length === 0) {
+            alert(`Veuillez sélectionner au moins une proposition pour la question Q1.`);
+            return;
+          }
+        }
+      }
+
+      let score = 0;
+      const userAnswers = {};
+
+      QUESTIONS.forEach((q) => {
+        let userVal;
+        if (q.type === "checkbox") {
+          userVal = Array.from(document.querySelectorAll(`input[name="${q.id}"]:checked`)).map(el => el.value);
+        } else {
+          const sel = document.querySelector(`input[name="${q.id}"]:checked`);
+          userVal = sel ? sel.value : "";
+        }
+
+        const isCorrect = evaluateQuestion(q, userVal);
+        userAnswers[q.id] = {
+          given: Array.isArray(userVal) ? userVal.join(" + ") : userVal,
+          isCorrect: isCorrect
+        };
+
+        const card = document.getElementById(`card_${q.id}`);
+        const fb = document.getElementById(`fb_${q.id}`);
+        fb.classList.remove("hidden");
+
+        if (isCorrect) {
+          score++;
+          card.classList.add("correct");
+          card.classList.remove("wrong");
+          fb.innerHTML = `
+            <span class="feedback-ok">✅ Bonne réponse !</span><br/>
+            <strong>Correction :</strong> ${q.officialAnswer}
+          `;
+        } else {
+          card.classList.add("wrong");
+          card.classList.remove("correct");
+          fb.innerHTML = `
+            <span class="feedback-ko">❌ Réponse incorrecte.</span><br/>
+            <strong>Bonne réponse :</strong> ${q.officialAnswer}
+          `;
+        }
+      });
+
+      document.querySelectorAll("#quizForm input").forEach(el => el.disabled = true);
+      document.getElementById("submitBtn").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.add("hidden");
+
+      const pct = Math.round((score / QUESTIONS.length) * 100);
+      document.getElementById("scoreValue").textContent = `${score} / ${QUESTIONS.length} (${pct}%)`;
+      document.getElementById("scoreComment").textContent =
+        pct >= 70
+          ? "Félicitations ! Vos réponses et votre score ont été transmis à l'administrateur. Consultez la correction ci-dessous puis fermez l'application."
+          : "Votre évaluation est terminée et vos réponses ont été transmises à l'administrateur. Consultez la correction ci-dessous puis fermez l'application.";
+      document.getElementById("scoreBanner").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("fr-FR") + " " + now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+      saveSubmission({
+        id: Date.now(),
+        date: dateStr,
+        fullName: `${currentUser.firstName} ${currentUser.lastName}`,
+        email: currentUser.email,
+        score: score,
+        total: QUESTIONS.length,
+        answers: userAnswers
+      });
+    }
+
+    // =========================================================================
+    // TABLEAU DE BORD ADMINISTRATEUR (nastasia.kecili@kaeser.com)
+    // =========================================================================
+    async function renderAdminDashboard() {
+      const tbody = document.getElementById("adminTableBody");
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:24px;">Chargement des réponses...</td></tr>`;
+      document.getElementById("logoutBtn").classList.remove("hidden");
+
+      const list = await fetchAllSubmissions();
+      tbody.innerHTML = "";
+
+      document.getElementById("statCount").textContent = list.length;
+
+      if (list.length === 0) {
+        document.getElementById("statAvg").textContent = "0%";
+        document.getElementById("statPassRate").textContent = "0%";
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:24px;">Aucune réponse enregistrée pour le moment.</td></tr>`;
+        return;
+      }
+
+      let sumPct = 0;
+      let passed = 0;
+
+      list.forEach((item) => {
+        const pct = Math.round((item.score / item.total) * 100);
+        sumPct += pct;
+        const isPass = pct >= 70;
+        if (isPass) passed++;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${item.date}</td>
+          <td><strong>${item.fullName}</strong></td>
+          <td>${item.email}</td>
+          <td><strong>${item.score} / ${item.total}</strong></td>
+          <td>${pct}%</td>
+          <td><span class="badge ${isPass ? 'badge-pass' : 'badge-fail'}">${isPass ? 'VALIDÉ' : 'À REVOIR'}</span></td>
+          <td><button class="btn-yellow" style="padding:6px 12px; font-size:0.85rem;" onclick="viewDetails(${item.id})">👁️ Voir les réponses</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("statAvg").textContent = Math.round(sumPct / list.length) + "%";
+      document.getElementById("statPassRate").textContent = Math.round((passed / list.length) * 100) + "%";
+    }
+
+    function viewDetails(id) {
+      const item = cachedSubmissions.find(s => s.id === id);
+      if (!item) return;
+
+      document.getElementById("modalTitle").textContent = `Réponses de ${item.fullName} (${item.email}) — ${item.score}/${item.total}`;
+      const modalBody = document.getElementById("modalBody");
+      modalBody.innerHTML = "";
+
+      QUESTIONS.forEach((q, idx) => {
+        const ansObj = item.answers[q.id] || { given: "Non répondu", isCorrect: false };
+
+        const div = document.createElement("div");
+        div.style.padding = "12px 14px";
+        div.style.marginBottom = "10px";
+        div.style.borderRadius = "6px";
+        div.style.background = "#f8fafc";
+        div.style.border = "1px solid #dce1e7";
+        div.style.borderLeft = ansObj.isCorrect ? "5px solid var(--success)" : "5px solid var(--danger)";
+
+        div.innerHTML = `
+          <div style="font-weight:600; margin-bottom:6px; color: var(--kaeser-dark);">Q${idx + 1}. ${q.text}</div>
+          <div style="font-size:0.9rem; color:${ansObj.isCorrect ? 'var(--success)' : 'var(--danger)'};">
+            ${ansObj.isCorrect ? '✅' : '❌'} <strong>Réponse du technicien :</strong> ${ansObj.given}
+          </div>
+          <div style="font-size:0.88rem; color:var(--text-muted); margin-top:4px;">
+            ✔️ <strong>Bonne réponse :</strong> ${q.officialAnswer}
+          </div>
+        `;
+        modalBody.appendChild(div);
+      });
+
+      document.getElementById("detailModal").style.display = "flex";
+    }
+
+    function closeModal(e) {
+      if (e.target.id === "detailModal") {
+        document.getElementById("detailModal").style.display = "none";
+      }
+    }
+
+    function clearSubmissions() {
+      if (confirm("Voulez-vous vraiment supprimer toutes les réponses enregistrées en local ?")) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+        cachedSubmissions = [];
+        renderAdminDashboard();
+      }
+    }
+
+    // =========================================================================
+    // EXPORT EXCEL / GOOGLE SHEETS (.XLSX) AVEC 2 ONGLETS
+    // =========================================================================
+    function exportSheet() {
+      const list = cachedSubmissions;
+      if (!list.length) return alert("Aucune donnée à exporter.");
+
+      if (typeof XLSX === "undefined") {
+        alert("La bibliothèque SheetJS n'a pas pu se charger (vérifiez votre connexion Internet).");
+        return;
+      }
+
+      const summaryRows = list.map((s) => {
+        const pct = Math.round((s.score / s.total) * 100);
+        return {
+          "Date": s.date,
+          "Nom & Prénom": s.fullName,
+          "Adresse e-mail": s.email,
+          "Score": s.score,
+          "Total": s.total,
+          "Pourcentage": pct + "%",
+          "Statut": pct >= 70 ? "VALIDÉ" : "À REVOIR"
+        };
+      });
+
+      const detailRows = [];
+      list.forEach((s) => {
+        QUESTIONS.forEach((q, idx) => {
+          const ansObj = s.answers[q.id] || { given: "Non répondu", isCorrect: false };
+          detailRows.push({
+            "Date": s.date,
+            "Technicien": s.fullName,
+            "E-mail": s.email,
+            "N°": `Q${idx + 1}`,
+            "Question": q.text,
+            "Réponse du technicien": ansObj.given,
+            "Bonne réponse": q.officialAnswer,
+            "Résultat": ansObj.isCorrect ? "Correct" : "Incorrect"
+          });
+        });
+      });
+
+      const wb = XLSX.utils.book_new();
+
+      const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+      wsSummary["!cols"] = [
+        { wch: 18 }, { wch: 24 }, { wch: 30 }, { wch: 8 }, { wch: 8 }, { wch: 14 }, { wch: 12 }
+      ];
+      XLSX.utils.book_append_sheet(wb, wsSummary, "Synthèse Résultats");
+
+      const wsDetails = XLSX.utils.json_to_sheet(detailRows);
+      wsDetails["!cols"] = [
+        { wch: 18 }, { wch: 22 }, { wch: 28 }, { wch: 6 }, { wch: 45 }, { wch: 45 }, { wch: 45 }, { wch: 12 }
+      ];
+      XLSX.utils.book_append_sheet(wb, wsDetails, "Détail des Réponses");
+
+      XLSX.writeFile(wb, "resultats_sigma_control_3.xlsx");
+    }
+  </script>
+</body>
+</html>
